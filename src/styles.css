@@ -1,0 +1,189 @@
+
+@import "tailwindcss";
+
+:root {
+  --app-window-radius: 10px;
+  --app-corner-smoothing: 60%;
+  --glass-window-bg: rgba(255, 255, 255, 0.18);
+  --glass-window-blur: 40px;
+  --glass-bg: rgba(255, 255, 255, 0.28);
+  --glass-border: rgba(255, 255, 255, 0.32);
+  --glass-highlight: rgba(255, 255, 255, 0.45);
+  --glass-blur: 20px;
+  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+
+/* macOS: CSS backdrop-filter cannot blur the desktop through Electron's
+   transparent webview — native vibrancy handles blur, these tints add opacity */
+[data-electron][data-platform='darwin'] {
+  --glass-window-bg: rgba(28, 30, 40, 0.68);
+  --glass-window-blur: 0px;
+  --glass-bg: rgba(42, 44, 58, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --glass-highlight: rgba(255, 255, 255, 0.35);
+  --glass-blur: 20px;
+  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+}
+
+[data-electron][data-platform='darwin'] .glass-card {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+[data-electron][data-platform='darwin'] .glass-controls {
+  background: rgba(50, 52, 66, 0.82);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Windows: DWM acrylic uses a fixed 8px corner radius — match it in CSS */
+[data-electron][data-platform='win32'] {
+  --app-window-radius: 8px;
+  --app-corner-smoothing: system-ui;
+  --glass-window-blur: 0px;
+}
+
+[data-electron][data-platform='win32'] .glass-window {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+[data-electron][data-platform='win32'] html,
+[data-electron][data-platform='win32'] body {
+  overflow: hidden;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--app-window-radius);
+  -electron-corner-smoothing: var(--app-corner-smoothing);
+  background: transparent;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.94);
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+
+#app {
+  overflow: hidden;
+  border-radius: var(--app-window-radius);
+  -electron-corner-smoothing: var(--app-corner-smoothing);
+}
+
+.app-region-drag {
+  -webkit-app-region: drag;
+}
+
+.app-region-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.glass-window {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--app-window-radius);
+  -electron-corner-smoothing: var(--app-corner-smoothing);
+  background:
+    linear-gradient(
+      165deg,
+      /* rgba(30, 30, 30, 0.22) 0%, */
+      /* rgba(0, 0, 0, 0.08) 55%, */
+      rgba(0, 0, 0, 0.35) 70%
+    ),
+    var(--glass-window-bg);
+  backdrop-filter: blur(var(--glass-window-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--glass-window-blur)) saturate(1.4);
+}
+
+.glass-window::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  -electron-corner-smoothing: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.glass-panel {
+  border: 1px solid var(--glass-border);
+  border-radius: 1rem;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.03) 100%
+    ),
+    var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.2);
+}
+
+.glass-card {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.glass-controls {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.app-bootstrap-content {
+  opacity: 0;
+  transition: opacity 450ms ease-out;
+}
+
+.app-bootstrap-content--visible {
+  opacity: 1;
+}
+
+.app-bootstrap-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--app-window-radius);
+  -electron-corner-smoothing: var(--app-corner-smoothing);
+  background:
+    linear-gradient(165deg, rgba(0, 0, 0, 0.35) 70%),
+    var(--glass-window-bg);
+  backdrop-filter: blur(var(--glass-window-blur)) saturate(1.4);
+  -webkit-backdrop-filter: blur(var(--glass-window-blur)) saturate(1.4);
+  opacity: 1;
+  transition: opacity 450ms ease-out;
+  pointer-events: all;
+}
+
+.app-bootstrap-overlay--hidden {
+  opacity: 0;
+  pointer-events: none;
+}
